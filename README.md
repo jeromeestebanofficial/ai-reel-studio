@@ -1,6 +1,6 @@
-# AI Reel Studio
+# AI Short-Form Video Studio
 
-AI Reel Studio is a self-hosted workspace for producing short vertical videos. It coordinates research, scripting, scene creation, narration, editing, and quality review, then gives an operator a single place to review artifacts, request revisions, and manage publishing.
+AI Short-Form Video Studio is a self-hosted workspace for producing short vertical videos. It coordinates research, scripting, scene creation, narration, editing, and quality review, then gives an operator a single place to review artifacts, request revisions, and manage publishing.
 
 ## Features
 
