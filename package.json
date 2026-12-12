@@ -1,0 +1,13 @@
+{
+  "name": "ai-reel-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Autonomous AI reel studio: agents make one reel a day, a QA agent checks every stage, you approve the final cut in a 3D office.",
+  "scripts": {
+    "studio": "node server/server.mjs",
+    "produce": "node orchestrator/run.mjs",
+    "dry-run": "node orchestrator/run.mjs --dry-run",
+    "start": "node server/server.mjs"
+  }
+}

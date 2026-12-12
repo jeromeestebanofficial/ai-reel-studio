@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/office/icon.png">
+<link rel="manifest" href="/office/manifest.webmanifest">
+<meta name="theme-color" content="#f2f1ee">
+<script>
+/* Theme before first paint: saved choice (light/dark) or the OS setting. */
+(function () {
+  var pick = localStorage.getItem('theme'), mq = matchMedia('(prefers-color-scheme: dark)');
+  var t = pick === 'light' || pick === 'dark' ? pick : (mq.matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#0f0f0e' : '#f2f1ee';
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Office</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/office/office.css">
+<link rel="stylesheet" href="/office/shell.css">
+<link rel="stylesheet" href="/office/ui.css">
+<link rel="stylesheet" href="/office/refine.css">
+<link rel="stylesheet" href="/office/studio.css">
+<link rel="stylesheet" href="/office/theme.css">
+<link rel="stylesheet" href="/office/approvals.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body data-page="home">
+<nav id="sidebar" aria-label="Main">
+  <div class="sb-top">
+    <div class="brand"><span class="logo">▶</span><span class="name">AI Office</span><span class="live" title="Live"><i></i></span></div>
+    <button id="navToggle" class="iconbtn" title="Collapse sidebar" data-icon="collapse"></button>
+  </div>
+  <div class="quick">
+    <button id="askBtn" class="primary newbtn" data-page="desk" data-icon="desk" title="Tell Ava what you need. She routes it to the right team."><span>Ask Ava</span><b id="bDesk" class="nb hidden"></b></button>
+  </div>
+  <div class="nav">
+    <button data-page="home" data-icon="home"><span>Home</span></button>
+    <button data-page="reels" data-icon="reels"><span>Reels</span><b id="bReels" class="nb warn hidden"></b></button>
+    <button data-page="work" data-icon="work"><span>Tasks</span><b id="bWork" class="nb hidden"></b></button>
+    <div class="navlabel">Personal</div>
+    <button data-page="inbox" data-icon="inbox"><span>Inbox</span><b id="bInbox" class="nb hidden"></b></button>
+    <button data-page="calendar" data-icon="calendar"><span>Calendar</span></button>
+    <button data-page="accounts" data-icon="chat"><span>Messages</span><b id="bAcc" class="nb hidden"></b></button>
+    <button data-page="career" data-icon="career"><span>Job hunt</span></button>
+    <button data-page="social" data-icon="social"><span>Social media</span></button>
+    <div class="navlabel">Office</div>
+    <button data-page="office" data-icon="office"><span>3D Office</span></button>
+    <button data-page="team" data-icon="team"><span>Team</span></button>
+  </div>
+  <div class="sb-foot">
+    <div class="themerow"><span id="themeLbl">Appearance</span>
+      <div class="themeseg" role="radiogroup" aria-labelledby="themeLbl">
+        <button type="button" role="radio" data-theme-pick="system" title="Match system" aria-label="Match system" data-icon="auto"></button>
+        <button type="button" role="radio" data-theme-pick="light" title="Light" aria-label="Light" data-icon="sun"></button>
+        <button type="button" role="radio" data-theme-pick="dark" title="Dark" aria-label="Dark" data-icon="moon"></button>
+      </div></div>
+    <button id="settingsBtn" data-page="settings" data-icon="settings"><span>Settings</span></button>
+    <button id="logout" class="hidden" data-icon="logout"><span>Sign out</span></button>
+    <div class="sb-status">
+      <div id="clock" class="clockpill" title="Office time (studio timezone)"><b>--:--</b><span></span></div>
+      <button id="connBtn" class="conn" title="YouTube & Facebook status (click to re-check)"><span class="cdot" id="ytDot"></span><span>YouTube</span><span class="cdot" id="fbDot"></span><span>Facebook</span></button>
+    </div>
+  </div>
+</nav>
+<header id="mbar" aria-label="Page">
+  <button id="menuBtn" class="iconbtn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar" data-icon="menu"></button>
+  <b id="mTitle">Home</b>
+  <button id="mAsk" class="primary" data-page="desk">Ask Ava</button>
+</header>
+
+<main id="main">
+  <div id="scene"></div>
+  <div id="officeHud" class="hud"><b>3D Office</b><span id="officeStat"></span><small>Drag to rotate · scroll to zoom · click anyone to see their mind</small></div>
+
+  <section class="page" id="page-desk">
+    <header class="pagehead"><div><h1>Ask Ava</h1><p class="muted">Say what you need in your own words. Ava asks what's missing, then hands it to the right team.</p></div>
+      <div class="actions"><button id="deskNew" data-icon="plus"><span>New conversation</span></button></div></header>
+    <div class="pagebody deskgrid">
+      <section class="panel deskchat"><div id="deskMsgs" class="deskmsgs"></div><div id="deskChips" class="deskchips"></div>
+        <form id="deskForm" class="deskform"><textarea id="deskIn" rows="1" placeholder="Tell Ava what you need, in your own words…"></textarea><button class="primary" id="deskSend" aria-label="Send">Send</button></form></section>
+      <aside class="stack"><section class="panel" id="deskSide"></section></aside>
+    </div>
+  </section>
+  <section class="page" id="page-home"><div id="homeBody" class="pagebody"></div></section>
+
+  <section class="page" id="page-reels">
+    <header class="pagehead"><div><h1>Reels</h1><p class="muted">Follow each reel from idea to upload. Approve or send it back with notes.</p><nav class="subnav" aria-label="Reels"><button data-page="reels">Daily reels</button><button data-page="clips">Clip Studio</button></nav></div>
+      <div class="actions">
+        <div class="jobpick">
+          <button id="jobBtn" class="rp-current" aria-haspopup="listbox" aria-expanded="false" title="Switch reel"></button>
+          <div id="jobMenu" class="rp-menu hidden" role="dialog" aria-label="Choose a reel">
+            <div class="rp-head">
+              <input id="rpSearch" type="search" placeholder="Search reels…" autocomplete="off">
+              <div class="rp-filters"><button data-f="all" class="on">All</button><button data-f="run">Working</button><button data-f="you">Needs you</button><button data-f="good">Published</button></div>
+            </div>
+            <div class="rp-bulk"><label class="rp-all"><input type="checkbox" id="rpAll"> <span id="rpAllLabel">Select all</span></label><span class="rp-bulk-acts"><button id="rpBulkBackup" disabled>☁ Back up</button><button id="rpBulkDelete" class="danger-link" disabled>Delete</button></span></div>
+            <div id="rpMsg" class="rp-msg" hidden></div>
+            <div id="rpList" class="rp-list" role="listbox"></div>
+          </div>
+        </div>
+        <button id="apBtn">Review queue <span id="apBadge" class="badge hidden">0</span></button>
+        <button id="newBtn" class="primary">New reel</button>
+        <div id="newPop" class="pop hidden">
+          <label>Topic <span class="muted">(optional: leave empty and the Producer picks one)</span></label>
+          <input id="topic" placeholder="e.g. Why do cats purr?">
+          <div class="row"><button id="start" class="primary">Start reel</button></div>
+        </div>
+      </div>
+    </header>
+    <div class="reelgrid">
+      <aside id="pipe" class="panel">
+        <div class="job-head">
+          <div id="jobTitle" class="title">No jobs yet</div>
+          <div class="meta"><span id="jobStatus" class="pill">—</span><span id="jobCost" class="muted"></span></div>
+        </div>
+        <div id="progress" class="progress" hidden><div class="bar"><i></i></div><div class="ptext"><span id="pLabel"></span><span id="pPct"></span></div><div id="pLog" class="plog muted"></div></div>
+        <ol id="pipeline"></ol>
+        <div id="primary"></div>
+        <div class="hint muted" id="sched"></div>
+      </aside>
+      <section id="side" class="panel">
+        <nav class="tabs">
+          <button data-tab="review" class="on">Review</button>
+          <button data-tab="chat">Chat</button>
+          <button data-tab="activity">Activity</button>
+        </nav>
+        <div id="tab-review" class="tab on"><div id="reviewBody" class="muted">Loading…</div></div>
+        <div id="tab-chat" class="tab">
+          <div id="msgs"></div>
+          <div id="chips"></div>
+          <form id="chatForm">
+            <textarea id="chatIn" rows="1" placeholder="Message your studio… e.g. “Make the hook punchier and redo the voice”"></textarea>
+            <button id="send" class="primary" aria-label="Send">➤</button>
+          </form>
+        </div>
+        <div id="tab-activity" class="tab"><ul id="feed"></ul></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="page" id="page-inbox"><header class="pagehead"><div><h1>Inbox</h1><p class="muted">Your Gmail, with AI reply drafts. Nothing is sent from here.</p></div></header><div id="inboxBody" class="pagebody flush"></div></section>
+  <section class="page" id="page-calendar"><header class="pagehead"><div><h1>Calendar</h1><p class="muted">Your week from Google Calendar.</p></div></header><div id="calBody" class="pagebody"></div></section>
+  <section class="page" id="page-work"><header class="pagehead"><div><h1>Tasks</h1><p class="muted">Give work to a department. Finished work shows under Results.</p><nav class="subnav" aria-label="Tasks"><button data-page="work">Assign</button><button data-page="reports">Results<b id="bReports" class="nb hidden"></b></button></nav></div></header><div id="workBody" class="pagebody narrow"></div></section>
+  <section class="page" id="page-reports"><header class="pagehead"><div><h1>Tasks</h1><p class="muted">Everything the team finished, newest first.</p><nav class="subnav" aria-label="Tasks"><button data-page="work">Assign</button><button data-page="reports">Results<b class="nb hidden" data-mirror="bReports"></b></button></nav></div><div class="actions"><button id="repReadAll" class="ghost">Mark all read</button></div></header><div id="reportsBody" class="pagebody narrow"></div></section>
+  <section class="page" id="page-career"><header class="pagehead"><div><h1>Job hunt</h1><p class="muted">Marco finds real openings that fit you; Elena tailors your applications. You apply.</p></div></header><div id="careerBody" class="pagebody narrow"></div></section>
+  <section class="page" id="page-social"><header class="pagehead"><div><h1>Social media</h1><p class="muted">Facebook Page + YouTube channel: plans, drafts and analytics.</p></div></header>
+    <div class="pagebody socialgrid"><div id="socialTasks"></div><section class="panel"><div class="sechead"><h3>Analytics &amp; insights</h3></div><div id="insightsBody"></div></section></div></section>
+  <section class="page" id="page-accounts"><header class="pagehead"><div><h1>Messages</h1><p class="muted">Comments and messages from Facebook, YouTube and Telegram. Replies go out only when you press Send.</p></div></header><div id="accBody" class="pagebody flush"></div></section>
+  <section class="page" id="page-team"><header class="pagehead"><div><h1>Team</h1><p class="muted">Everyone in the office, live. Click a person to edit their personality, look and hours.</p></div></header><div id="teamBody" class="pagebody"></div></section>
+  <section class="page" id="page-settings"><header class="pagehead"><div><h1>Settings</h1><p class="muted">Publishing accounts, autopilot and studio options.</p><nav class="subnav" aria-label="Settings"><button data-page="settings">Studio</button><button data-page="connections">Connections</button></nav></div></header>
+    <div class="pagebody narrow"><div id="settingsMsg" class="smsg hidden"></div><div id="settingsBody" class="settingspage"></div></div></section>
+  <section class="page" id="page-clips"><header class="pagehead"><div><h1>Reels</h1><p class="muted">Clip-mix reels: a 3D edit with your voice, plus short YouTube clips as inserts.</p><nav class="subnav" aria-label="Reels"><button data-page="reels">Daily reels</button><button data-page="clips">Clip Studio</button></nav></div></header><div id="clipsBody" class="pagebody"></div></section>
+  <section class="page" id="page-connections"><header class="pagehead"><div><h1>Settings</h1><p class="muted">Accounts and AI engines the office uses.</p><nav class="subnav" aria-label="Settings"><button data-page="settings">Studio</button><button data-page="connections">Connections</button></nav></div></header><div id="connBody" class="pagebody"></div></section>
+</main>
+
+<div id="flash" class="flash hidden" role="status"></div>
+
+
+<aside id="person" class="hidden" aria-label="Person"></aside>
+<div id="taskModal" class="modal hidden" role="dialog" aria-label="Task"><div class="sheet" id="taskSheet"></div></div>
+
+<div id="approvals" class="approvals hidden" role="dialog" aria-label="Approvals">
+  <header class="ap-top"><button id="apClose" aria-label="Back">←</button><b id="apCount"></b>
+    <span class="ap-hint">Swipe → approve · ← changes · scroll for next</span></header>
+  <div id="apFeed" class="ap-feed"></div>
+</div>
+
+<script type="module" src="/office/office.js"></script>
+</body>
+</html>

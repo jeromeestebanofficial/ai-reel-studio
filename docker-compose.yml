@@ -1,0 +1,36 @@
+services:
+  studio:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 7777
+      PROJECTS_ROOT: /vendor
+      OPENMONTAGE_DIR: /vendor/OpenMontage
+      DATA_DIR: /data
+      SECRETS_FILE: /data/secrets/publish.env
+    volumes:
+      - ./data:/data
+      - ./vendor/OpenMontage:/vendor/OpenMontage
+      - ./vendor/skills:/home/studio/.claude/skills:ro
+    expose: ["7777"]
+    deploy:
+      resources:
+        limits: { memory: 7g }
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [studio]
+
+volumes:
+  caddy_data:
+  caddy_config:

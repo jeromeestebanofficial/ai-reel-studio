@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/office/icon.png">
+<link rel="manifest" href="/office/mobile.webmanifest">
+<title>Reel Studio</title>
+<style>
+  :root { --accent: #8B5CF6; --ok: #22c55e; --bad: #ef4444; --warn: #f59e0b; --text: #fff; --muted: rgba(255,255,255,.7); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #000; color: var(--text); font: 15px/1.4 system-ui, -apple-system, Roboto, sans-serif; overflow: hidden; }
+  #tabs { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: center; gap: 22px; padding: calc(env(safe-area-inset-top) + 12px) 16px 18px;
+    background: linear-gradient(rgba(0,0,0,.6), transparent); }
+  #tabs button { background: none; border: 0; color: var(--muted); font: 700 16px system-ui; padding: 4px 2px; position: relative; }
+  #tabs button.on { color: #fff; }
+  #tabs button.on::after { content: ''; position: absolute; left: 25%; right: 25%; bottom: -4px; height: 3px; border-radius: 2px; background: #fff; }
+  #tabs .n { font-size: 11px; background: var(--bad); color: #fff; border-radius: 9px; padding: 0 6px; margin-left: 4px; vertical-align: 2px; }
+  #feed { height: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; }
+  #feed::-webkit-scrollbar { display: none; }
+  .card { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; position: relative; overflow: hidden; background: #0a0a0a; }
+  .card video, .card .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .sheets { position: absolute; inset: 0; overflow-x: auto; display: flex; scroll-snap-type: x mandatory; }
+  .sheets img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: contain; scroll-snap-align: start; }
+  .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: linear-gradient(transparent, rgba(0,0,0,.85)); pointer-events: none; }
+  .meta { position: absolute; left: 14px; right: 86px; bottom: calc(env(safe-area-inset-bottom) + 22px); }
+  .badge { display: inline-block; font: 800 11px system-ui; letter-spacing: .04em; padding: 3px 8px; border-radius: 6px; margin-bottom: 8px; text-transform: uppercase; }
+  .b-review { background: var(--warn); color: #000; } .b-ready { background: var(--ok); color: #000; } .b-fail { background: var(--bad); }
+  .b-done { background: rgba(255,255,255,.2); } .b-rejected { background: #444; }
+  .title { font: 800 18px system-ui; margin: 0 0 4px; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  .sub { color: var(--muted); font-size: 13px; }
+  .qa { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .qa span { font-size: 11px; background: rgba(255,255,255,.14); padding: 2px 7px; border-radius: 10px; }
+  .rail { position: absolute; right: 10px; bottom: calc(env(safe-area-inset-bottom) + 26px); display: flex; flex-direction: column; gap: 16px; align-items: center; }
+  .act { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; color: #fff; font: 600 11px system-ui; padding: 0; }
+  .act i { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 22px; background: rgba(255,255,255,.16); backdrop-filter: blur(6px); }
+  .act.ok i { background: var(--ok); } .act.pub i { background: var(--accent); } .act.bad i { background: rgba(239,68,68,.9); }
+  .act[disabled] { opacity: .35; }
+  .mute { position: absolute; top: calc(env(safe-area-inset-top) + 64px); right: 14px; background: rgba(0,0,0,.45); border: 0; color: #fff; border-radius: 18px; padding: 6px 12px; font: 600 12px system-ui; }
+  .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.15); }
+  .progress b { display: block; height: 100%; width: 0; background: #fff; }
+  .empty { height: 100%; display: grid; place-items: center; text-align: center; color: var(--muted); padding: 32px; }
+  .empty b { display: block; color: #fff; font-size: 20px; margin-bottom: 6px; }
+  /* bottom sheet */
+  #sheet { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.55); display: none; align-items: flex-end; }
+  #sheet.on { display: flex; }
+  #sheet .box { width: 100%; background: #16181f; border-radius: 18px 18px 0 0; padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px); max-height: 85%; overflow-y: auto; }
+  #sheet h3 { margin: 0 0 6px; font-size: 18px; } #sheet p { margin: 0 0 14px; color: var(--muted); }
+  #sheet textarea { width: 100%; min-height: 96px; border-radius: 12px; border: 1px solid #333; background: #0d0f14; color: #fff; font: 15px system-ui; padding: 10px; }
+  #sheet select { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid #333; background: #0d0f14; color: #fff; font: 15px system-ui; margin-bottom: 10px; }
+  #sheet .row { display: flex; gap: 10px; margin-top: 14px; }
+  #sheet .row button { flex: 1; padding: 13px; border: 0; border-radius: 12px; font: 700 15px system-ui; color: #fff; background: #2a2d38; }
+  #sheet .row .go { background: var(--accent); } #sheet .row .danger { background: var(--bad); } #sheet .row .good { background: var(--ok); color: #000; }
+  #sheet pre { white-space: pre-wrap; font: 13px/1.45 system-ui; color: #ddd; background: #0d0f14; padding: 10px; border-radius: 10px; }
+  #toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 70px); transform: translateX(-50%); z-index: 60; background: rgba(20,20,24,.95); padding: 10px 16px; border-radius: 12px;
+    font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90%; text-align: center; }
+  #toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<nav id="tabs">
+  <button data-tab="review" class="on">To review<span class="n" id="n-review" hidden></span></button>
+  <button data-tab="ready">To publish<span class="n" id="n-ready" hidden></span></button>
+  <button data-tab="done">Published</button>
+</nav>
+<main id="feed"></main>
+<div id="sheet"><div class="box" id="sheetBox"></div></div>
+<div id="toast"></div>
+
+<script>
+const REVIEW = /^AWAITING_OWNER_/;
+const READY = ['APPROVED', 'PUBLISH_FAILED', 'PUBLISHED_PARTIAL'];
+const DONE = ['PUBLISHED', 'REJECTED'];
+const REDO_STAGES = [['script', 'Script'], ['scenes', 'Scenes / visuals'], ['sound', 'Voice & sound'], ['final', 'Final edit']];
+let tab = 'review', jobs = [], files = {}, soundOn = false, busy = false;
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600); }
+async function api(u, body) {
+  const r = await fetch(u, body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json', 'x-studio': '1' }, body: JSON.stringify(body) });
+  if (r.status === 401) { location.reload(); throw new Error('Signed out'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
+  return j;
+}
+const inTab = (j, t) => t === 'review' ? REVIEW.test(j.status) : t === 'ready' ? READY.includes(j.status) : DONE.includes(j.status);
+const gateName = (s) => (REVIEW.exec(s) ? s.replace('AWAITING_OWNER_', '').toLowerCase() : '');
+
+function badge(j) {
+  if (REVIEW.test(j.status)) { const g = gateName(j.status); return `<span class="badge b-review">Review ${g === 'approval' ? 'final video' : g}</span>`; }
+  if (j.status === 'APPROVED') return '<span class="badge b-ready">Approved · ready to publish</span>';
+  if (j.status === 'PUBLISH_FAILED') return '<span class="badge b-fail">Publish failed</span>';
+  if (j.status === 'PUBLISHED_PARTIAL') return '<span class="badge b-fail">Partly published</span>';
+  if (j.status === 'REJECTED') return '<span class="badge b-rejected">Rejected</span>';
+  return '<span class="badge b-done">Published</span>';
+}
+
+function media(j) {
+  const f = files[j.id] || [], src = (p) => `/files/${j.id}/${p.split('/').map(encodeURIComponent).join('/')}`;
+  const video = f.includes('final/reel.mp4') ? 'final/reel.mp4' : null;
+  const poster = f.includes('final/thumbnail.png') ? src('final/thumbnail.png') : '';
+  if (video) return `<video src="${src(video)}" ${poster ? `poster="${poster}"` : ''} playsinline loop muted preload="metadata"></video><div class="progress"><b></b></div>`;
+  const sheets = f.filter((p) => /^scenes\/sheet[^/]*\.(png|jpg)$/.test(p)).sort();
+  if (sheets.length) return `<div class="sheets">${sheets.map((s) => `<img loading="lazy" src="${src(s)}" alt="">`).join('')}</div>`;
+  if (poster) return `<img class="poster" src="${poster}" alt="">`;
+  return `<div class="empty"><div><b>No preview yet</b>Open details to read the script.</div></div>`;
+}
+
+function card(j) {
+  const review = REVIEW.test(j.status), ready = READY.includes(j.status), canPublish = ready || j.status === 'PUBLISHED';
+  const qa = Object.entries(j.qa || {}).map(([k, v]) => `<span>${esc(k)} ${v.verdict === 'PASS' ? '✓' : '✕'} ${v.score ?? ''}</span>`).join('');
+  const when = new Date(j.updatedAt || j.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return `<section class="card" data-id="${esc(j.id)}">
+    ${media(j)}
+    <div class="shade"></div>
+    ${j.status === 'PUBLISHED' || review || ready ? '<button class="mute">🔇 Tap for sound</button>' : ''}
+    <div class="meta">${badge(j)}<p class="title">${esc(j.topic || j.id)}</p>
+      <div class="sub">${esc(when)}${j.blockedReason ? ' · ' + esc(j.blockedReason) : ''}</div>
+      ${qa ? `<div class="qa">${qa}</div>` : ''}</div>
+    <div class="rail">
+      <button class="act ok" data-a="approve" ${review ? '' : 'disabled'}><i>✓</i>Approve</button>
+      <button class="act" data-a="changes" ${review || ready ? '' : 'disabled'}><i>↺</i>Changes</button>
+      <button class="act bad" data-a="reject" ${review || ready ? '' : 'disabled'}><i>✕</i>Reject</button>
+      <button class="act pub" data-a="publish" ${canPublish ? '' : 'disabled'}><i>↑</i>${j.status === 'PUBLISHED' ? 'Again' : 'Publish'}</button>
+      <button class="act" data-a="info"><i>ⓘ</i>Details</button>
+    </div>
+  </section>`;
+}
+
+function render() {
+  const list = jobs.filter((j) => inTab(j, tab));
+  for (const t of ['review', 'ready']) { const n = jobs.filter((j) => inTab(j, t)).length, el = $('#n-' + t); el.hidden = !n; el.textContent = n; }
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  const feed = $('#feed');
+  feed.innerHTML = list.length ? list.map(card).join('')
+    : `<section class="card"><div class="empty"><div><b>${tab === 'review' ? 'Nothing to review' : tab === 'ready' ? 'Nothing waiting to publish' : 'Nothing published yet'}</b>New videos appear here as soon as the studio finishes them.</div></div></section>`;
+  feed.scrollTop = 0;
+  observe();
+}
+
+// play the video that is on screen, pause the others
+let io;
+function observe() {
+  io?.disconnect();
+  io = new IntersectionObserver((es) => es.forEach((e) => {
+    const v = $('video', e.target); if (!v) return;
+    if (e.isIntersecting && e.intersectionRatio > 0.6) { v.muted = !soundOn; v.play().catch(() => {}); } else v.pause();
+  }), { threshold: [0, 0.6, 1] });
+  document.querySelectorAll('.card').forEach((c) => io.observe(c));
+  document.querySelectorAll('.card video').forEach((v) => v.addEventListener('timeupdate', () => {
+    const b = $('.progress b', v.parentElement); if (b && v.duration) b.style.width = (100 * v.currentTime / v.duration) + '%';
+  }));
+  syncMute();
+}
+function syncMute() { document.querySelectorAll('.mute').forEach((b) => b.textContent = soundOn ? '🔊 Sound on' : '🔇 Tap for sound'); }
+
+async function load() {
+  const s = await api('/api/state');
+  jobs = s.jobs.filter((j) => !j.dryRun && (REVIEW.test(j.status) || READY.includes(j.status) || DONE.includes(j.status)));
+  await Promise.all(jobs.filter((j) => !files[j.id] || inTab(j, 'review') || inTab(j, 'ready'))
+    .map(async (j) => { try { files[j.id] = await api(`/api/jobs/${j.id}/files`); } catch { files[j.id] = []; } }));
+  render();
+}
+
+// ---------- actions ----------
+function sheet(html) { $('#sheetBox').innerHTML = html; $('#sheet').classList.add('on'); }
+function closeSheet() { $('#sheet').classList.remove('on'); }
+$('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet' || e.target.dataset.close !== undefined) closeSheet(); });
+
+async function run(fn, okMsg) {
+  if (busy) return; busy = true;
+  try { const r = await fn(); toast(r?.result || okMsg); closeSheet(); await load(); }
+  catch (e) { toast(e.message); }
+  finally { busy = false; }
+}
+
+async function details(j) {
+  const f = files[j.id] || [];
+  const read = async (p) => { if (!f.includes(p)) return ''; try { const r = await fetch(`/files/${j.id}/${p}`); return r.ok ? await r.text() : ''; } catch { return ''; } };
+  const [yt, fb, script] = await Promise.all([read('final/post_youtube.md'), read('final/post_facebook.md'), read('script.md')]);
+  sheet(`<h3>${esc(j.topic || j.id)}</h3><p>${esc(j.status)} · ${esc(j.id)}</p>
+    ${yt ? `<h4>YouTube post</h4><pre>${esc(yt)}</pre>` : ''}
+    ${fb ? `<h4>Facebook post</h4><pre>${esc(fb)}</pre>` : ''}
+    ${script ? `<h4>Script</h4><pre>${esc(script.slice(0, 4000))}</pre>` : ''}
+    <div class="row"><button data-close>Close</button></div>`);
+}
+
+$('#feed').addEventListener('click', async (e) => {
+  const card = e.target.closest('.card'); if (!card) return;
+  const j = jobs.find((x) => x.id === card.dataset.id);
+  if (e.target.closest('.mute')) { soundOn = !soundOn; const v = $('video', card); if (v) { v.muted = !soundOn; v.play().catch(() => {}); } syncMute(); return; }
+  const btn = e.target.closest('.act');
+  if (!btn) { const v = $('video', card); if (v && e.target.tagName === 'VIDEO') v.paused ? v.play() : v.pause(); return; }
+  if (btn.disabled || !j) return;
+  const a = btn.dataset.a;
+  if (a === 'info') return details(j);
+  if (a === 'approve') {
+    const g = gateName(j.status);
+    return sheet(`<h3>Approve ${g === 'approval' ? 'this video' : 'the ' + esc(g)}?</h3>
+      <p>${g === 'approval' ? 'It moves to “To publish”. Nothing is posted until you press Publish (unless auto-publish on approve is on).' : 'The studio continues to the next stage.'}</p>
+      <div class="row"><button data-close>Cancel</button><button class="good" id="go">Approve</button></div>`), $('#go').onclick = () => run(() => api(`/api/jobs/${j.id}/approve`, {}), 'Approved');
+  }
+  if (a === 'changes') {
+    const def = gateName(j.status) === 'approval' ? 'final' : (gateName(j.status) || 'final');
+    sheet(`<h3>Request changes</h3><p>The team redoes the work from the stage you pick, with your note.</p>
+      <select id="st">${REDO_STAGES.map(([id, n]) => `<option value="${id}" ${id === def ? 'selected' : ''}>Redo from: ${n}</option>`).join('')}</select>
+      <textarea id="note" placeholder="What should change? e.g. the hook is slow, make scene 3 brighter"></textarea>
+      <div class="row"><button data-close>Cancel</button><button class="go" id="go">Send</button></div>`);
+    return $('#go').onclick = () => { const note = $('#note').value.trim(); if (!note) return toast('Write what should change'); run(() => api(`/api/jobs/${j.id}/revise`, { fromStage: $('#st').value, note }), 'Sent to the team'); };
+  }
+  if (a === 'reject') {
+    sheet(`<h3>Reject this video?</h3><p>It is dropped and never published. You can add a reason so the studio learns.</p>
+      <textarea id="note" placeholder="Reason (optional)"></textarea>
+      <div class="row"><button data-close>Cancel</button><button class="danger" id="go">Reject</button></div>`);
+    return $('#go').onclick = () => run(() => api(`/api/jobs/${j.id}/reject`, { note: $('#note').value.trim() }), 'Rejected');
+  }
+  if (a === 'publish') {
+    sheet(`<h3>${j.status === 'PUBLISHED' ? 'Publish again?' : 'Publish now?'}</h3><p>Posts “${esc(j.topic || j.id)}” to your connected YouTube and Facebook accounts.</p>
+      <div class="row"><button data-close>Cancel</button><button class="go" id="go">Publish</button></div>`);
+    return $('#go').onclick = () => run(() => api(`/api/jobs/${j.id}/publish`, {}), 'Publishing');
+  }
+});
+document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => { tab = b.dataset.tab; render(); });
+
+// live updates from the studio
+let reloadT;
+function live() {
+  const es = new EventSource('/api/stream');
+  es.onmessage = (m) => { try { const ev = JSON.parse(m.data); if (ev.type === 'job') { clearTimeout(reloadT); reloadT = setTimeout(load, 800); } } catch {} };
+  es.onerror = () => { es.close(); setTimeout(live, 5000); };
+}
+load().catch((e) => toast(e.message)); live();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load().catch(() => {}); });
+</script>
+</body>
+</html>

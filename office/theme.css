@@ -1,0 +1,86 @@
+/* ================= Dark theme ("Ink") — loaded after studio.css, before approvals.css =================
+   Same Paper language, inverted: a warm near-black ground, the page sheet one step lighter, warm off-white ink.
+   Colour stays for state only. Activated by html[data-theme="dark"] (set in <head> from the saved choice or the OS). */
+
+html[data-theme="dark"] {
+  --paper: #0f0f0e; --sheet: #181817; --surface: #201f1e; --surface2: #292826;
+  --ink: #f1f0ec; --on-ink: #121211; --text: #ecebe6; --text2: #c3c1ba; --muted: #97958d; --faint: #6f6d67;
+  --line: rgba(255,255,255,.075); --line2: rgba(255,255,255,.13); --line-ink: rgba(241,240,236,.6); --hover: rgba(255,255,255,.045);
+  --accent: #8197ff; --accent-soft: rgba(129,151,255,.16); --accent-ink: #aebcff;
+  --ok: #3cb878; --ok-soft: rgba(60,184,120,.15); --ok-ink: #7ad8a5; --good: #7ad8a5; --goodbg: rgba(60,184,120,.15);
+  --warn: #e3a63d; --warn-soft: rgba(227,166,61,.15); --warn-ink: #f1c47a;
+  --bad: #e5605c; --bad-soft: rgba(229,96,92,.15); --bad-ink: #ff9d99;
+  --field: var(--surface); --panel: var(--sheet);
+  --shadow-float: 0 1px 2px rgba(0,0,0,.4), 0 8px 28px rgba(0,0,0,.35);
+  --shadow-pop: 0 2px 6px rgba(0,0,0,.4), 0 24px 64px rgba(0,0,0,.55);
+  color-scheme: dark;
+}
+
+/* base literals from studio.css */
+html[data-theme="dark"] ::selection { background: rgba(129,151,255,.32); color: var(--ink); }
+html[data-theme="dark"] * { scrollbar-color: #3a3936 transparent; }
+html[data-theme="dark"] img { opacity: .96; }
+
+/* controls */
+html[data-theme="dark"] button:hover, html[data-theme="dark"] a.btn:hover { border-color: rgba(255,255,255,.2); }
+html[data-theme="dark"] button.primary:hover, html[data-theme="dark"] a.btn.primary:hover { background: #d8d6d0; border-color: #d8d6d0; }
+html[data-theme="dark"] button.ok { color: #06140c; }
+html[data-theme="dark"] button.ok:hover { background: #4fca8a; border-color: #4fca8a; }
+html[data-theme="dark"] button.danger { border-color: rgba(229,96,92,.35); }
+html[data-theme="dark"] button.danger:hover { border-color: rgba(229,96,92,.6); }
+html[data-theme="dark"] select:hover, html[data-theme="dark"] input:hover, html[data-theme="dark"] textarea:hover { border-color: rgba(255,255,255,.24); }
+html[data-theme="dark"] .ask-row textarea:focus { background: var(--surface2); }
+
+/* segmented controls: the "on" tab lifts with a lighter fill instead of a shadow */
+html[data-theme="dark"] :is(.subnav, .seg, .tabs, .rp-filters, .ptabs) button.on { background: #3a3936; box-shadow: none; }
+html[data-theme="dark"] .seg i { background: rgba(255,255,255,.08); }
+html[data-theme="dark"] :is(.chips, .depts) button.on,
+html[data-theme="dark"] .nb.warn, html[data-theme="dark"] .badge, html[data-theme="dark"] .logo { color: var(--on-ink); }
+
+/* frame */
+html[data-theme="dark"] .nav button:hover, html[data-theme="dark"] .sb-foot > button:hover { background: rgba(255,255,255,.05); }
+html[data-theme="dark"] .nav button.on, html[data-theme="dark"] .sb-foot > button.on { background: var(--surface2); box-shadow: none; }
+html[data-theme="dark"] #main { box-shadow: 0 0 0 1px rgba(255,255,255,.06); }
+html[data-theme="dark"] #page-home::before { background: radial-gradient(farthest-side at 100% 0, rgba(255,170,90,.10), rgba(255,170,90,0)); }
+html[data-theme="dark"] .mark:hover { background: rgba(129,151,255,.26); }
+html[data-theme="dark"] .ask { border-color: var(--line); box-shadow: none; background: var(--surface); }
+html[data-theme="dark"] .ask-row textarea { background: var(--sheet); }
+
+/* legacy sheets that hard-code dark text */
+html[data-theme="dark"] .ho-brief { color: var(--text2); }
+
+/* chat bubbles, pipeline, chips, rings */
+html[data-theme="dark"] .dm.me .bub, html[data-theme="dark"] .msg.owner .bub { background: #33322f; color: var(--ink); }
+html[data-theme="dark"] #pipeline li.run .dot { color: var(--on-ink); }
+html[data-theme="dark"] .chipp { background: color-mix(in srgb, var(--c) 22%, var(--sheet)); }
+html[data-theme="dark"] .fit { background: radial-gradient(circle, var(--sheet) 60%, transparent 62%), conic-gradient(var(--ring, var(--ink)) calc(var(--f) * 1%), var(--surface2) 0); }
+html[data-theme="dark"] .job .fit { background: radial-gradient(circle, var(--sheet) 60%, transparent 62%), conic-gradient(var(--ring) calc(var(--f) * 1%), var(--surface2) 0); }
+html[data-theme="dark"] .fit.lo { --ring: #55534e; }
+
+/* overlays */
+html[data-theme="dark"] .hud { background: rgba(24,24,23,.82); }
+html[data-theme="dark"] .modal { background: rgba(0,0,0,.55); }
+html[data-theme="dark"] #person, html[data-theme="dark"] .rp-menu, html[data-theme="dark"] .pop, html[data-theme="dark"] .menu, html[data-theme="dark"] .modal .sheet { background: var(--surface); border-color: var(--line2); }
+html[data-theme="dark"] #person .pfoot { background: var(--surface); }
+html[data-theme="dark"] .flash.ok { color: var(--on-ink); }
+html[data-theme="dark"] .flash.err { color: #fff; }
+@media (max-width: 860px) {
+  html[data-theme="dark"] #mbar { background: rgba(15,15,14,.86); }
+  html[data-theme="dark"] body.nav-open::after { background: rgba(0,0,0,.55); }
+}
+
+/* ---------- appearance switch (sidebar footer) ---------- */
+.themerow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px 4px 10px; min-height: 36px; }
+.themerow > span { font-size: 13.5px; color: var(--text2); }
+.themeseg { display: inline-flex; gap: 2px; padding: 2px; background: var(--surface2); border-radius: 9px; }
+.themeseg button { width: 28px; height: 26px; min-height: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 7px; background: transparent; color: var(--muted); }
+.themeseg button .ic { width: 15px; height: 15px; }
+.themeseg button:hover { background: transparent; color: var(--ink); }
+.themeseg button[aria-checked="true"] { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 2px rgba(10,10,10,.08), 0 0 0 .5px rgba(10,10,10,.06); }
+html[data-theme="dark"] .themeseg button[aria-checked="true"] { background: #3a3936; box-shadow: none; }
+body.nav-mini .themerow { padding: 4px 0; justify-content: center; }
+body.nav-mini .themerow > span { display: none; }
+body.nav-mini .themeseg { flex-direction: column; }
+
+/* theme switch: no colour cross-fade on every element, just swap */
+html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; }

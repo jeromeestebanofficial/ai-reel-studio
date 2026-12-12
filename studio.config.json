@@ -1,0 +1,105 @@
+{
+  "port": 7777,
+  "timezone": "UTC",
+  "dailyRunTime": "07:00",
+  "reelsPerDay": 1,
+  "projectsRoot": "vendor",
+  "openMontage": "vendor/OpenMontage",
+  "maxQaRetries": 4,
+  "stageTimeoutMinutes": 60,
+  "freeTimeoutMinutes": 15,
+  "claudeIdleMinutes": 15,
+  "_speed_help": "freeTimeoutMinutes = hard cap for a free-model attempt before Claude takes over. claudeIdleMinutes = kill a Claude run that prints nothing for this long (hung).",
+  "maxBudgetUsdPerStage": 3,
+  "ownerGates": [],
+  "_ownerGates_help": "Stages where YOU must also approve before the pipeline continues, e.g. [\"script\",\"scenes\",\"sound\"]. Empty = the QA agent gates them and you only approve the finished reel.",
+  "allowedTools": [
+    "Bash",
+    "PowerShell",
+    "Read",
+    "Write",
+    "Edit",
+    "Glob",
+    "Grep",
+    "Skill",
+    "WebSearch",
+    "WebFetch"
+  ],
+  "opencodeBin": "opencode",
+  "freeModels": [
+    "opencode/deepseek-v4.1-flash-free",
+    "opencode/big-pickle",
+    "opencode/mimo-v2.6-flash-free",
+    "opencode/nemotron-3.5-lightning-free",
+    "opencode/beam-free"
+  ],
+  "freeFallback": "haiku",
+  "_tiers_help": "free = opencode free models first (Claude haiku when they are used up today). claude:<model> = Claude Code. Retries (attempt 2+) escalate to escalateTo.",
+  "agentTier": {
+    "default": "free",
+    "producer": "free",
+    "format_director": "free",
+    "researcher": "free",
+    "voice_artist": "claude:haiku",
+    "editor": "claude:sonnet",
+    "scriptwriter": "claude:sonnet",
+    "scene_director": "claude:sonnet",
+    "qa": "claude:sonnet",
+    "analyst": "free",
+    "checker": "free"
+  },
+  "escalateTo": {
+    "default": "claude:sonnet",
+    "producer": "claude:haiku",
+    "format_director": "claude:haiku",
+    "researcher": "claude:haiku",
+    "analyst": "claude:sonnet",
+    "checker": "claude:haiku"
+  },
+  "publish": {
+    "onApprove": false,
+    "secretsFile": "secrets/publish.env",
+    "youtube": {
+      "enabled": true,
+      "privacy": "public",
+      "categoryId": "27",
+      "madeForKids": false
+    },
+    "facebook": {
+      "enabled": true,
+      "graphVersion": "v23.0"
+    },
+    "archive": {
+      "enabled": true,
+      "drive": true,
+      "telegram": true,
+      "deleteLocal": false,
+      "driveFolder": "AI Reel Studio",
+      "_help": "After a reel is PUBLISHED: upload final/reel.mp4 to Google Drive (folder above) and send it with the YouTube/Facebook text to your own Telegram chat, then delete the local reel.mp4 once a backup is confirmed. Manual run: node publish/archive.mjs --job <id>"
+    }
+  },
+  "analyzeTime": "06:30",
+  "niche": [],
+  "region": "",
+  "autopilot": false,
+  "gateTier": {
+    "script": "claude:haiku",
+    "sound": "claude:haiku"
+  },
+  "limitWaitMinutes": 15,
+  "maxLimitWaits": 30,
+  "maxAutoRedo": 3,
+  "voice": {
+    "tone": "calm",
+    "stability": 1,
+    "similarity_boost": 0.8,
+    "style": 0,
+    "use_speaker_boost": true,
+    "speed": 1,
+    "seed": 4242,
+    "keepTags": [
+      "pause"
+    ],
+    "_note": "Locked calm narration used by tools/voice.mjs for every reel. stability 1.0 = most consistent (0.5 = more expressive). style 0 = no exaggeration."
+  }
+}

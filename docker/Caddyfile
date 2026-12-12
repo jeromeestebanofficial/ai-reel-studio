@@ -1,0 +1,11 @@
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	reverse_proxy studio:7777 {
+		header_up X-Forwarded-Proto {scheme}
+		flush_interval -1
+	}
+}
