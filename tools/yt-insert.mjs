@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { generateText } from '../orchestrator/fallback.mjs';
 // Finds short, related YouTube excerpts to use as inserts inside a reel (clip-mix jobs).
 //   node tools/yt-insert.mjs find "<query>" --out <dir> [--max 2] [--min 4] [--maxlen 12]
 // Writes <dir>/insert-N.mp4 (original picture + sound, 4-12 s) and <dir>/inserts.json with channel, url, times and the exact quote.
@@ -24,7 +25,7 @@ Reply with ONLY JSON: {"moments":[{"start":<seconds>,"end":<seconds>,"why":"<one
 Video: "${video.title}" by ${video.channel}. Lines look like [mm:ss|seconds] text.
 
 ${transcriptLines(words).slice(0, 110000)}`;
-  const o = await run('claude', ['-p', '--model', 'sonnet', '--output-format', 'text'], { input: prompt });
+  const o = (await generateText('sonnet', prompt)).text;
   const m = o.match(/\{[\s\S]*\}/);
   return m ? (JSON.parse(m[0]).moments || []) : [];
 }

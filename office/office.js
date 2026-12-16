@@ -889,7 +889,7 @@ function renderSettings() {
       <div class="field"><label>Analyse at</label><input id="analyzeTime" type="time" value="${esc(SET.analyzeTime)}"></div>
       <div class="field"><label>Start the daily reel at</label><input id="dailyRunTime" type="time" value="${esc(SET.dailyRunTime)}"></div>
     </div>
-    <small class="muted">Autopilot makes real reels and uses Claude credits for the script, scenes and QA (free models do the rest). Every reel still waits for your approval before it is published.</small>
+    <small class="muted">Autopilot makes real reels and uses Claude or Codex for the script, scenes and QA (free models do the rest). Every reel still waits for your approval before it is published.</small>
     <div class="btns"><button class="primary" data-save="growth">Save</button></div>
   </section>
 

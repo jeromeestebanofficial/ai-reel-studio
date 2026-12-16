@@ -1,0 +1,44 @@
+#workerBot, #workerPanel {
+  position: fixed; inset: 18px 24px auto auto; margin: 0;
+  color: var(--ink); background: var(--sheet); border: 1px solid var(--line2);
+  box-shadow: var(--shadow-float);
+}
+#workerBot {
+  z-index: 18; width: 44px; height: 44px; border-radius: 50%; padding: 0;
+  display: grid; place-items: center; cursor: pointer;
+}
+#workerBot:hover, #workerBot:focus-visible { background: var(--accent-soft); color: var(--accent-ink); }
+#workerBot span {
+  position: absolute; top: -5px; right: -6px; background: var(--muted); color: var(--sheet);
+  border: 2px solid var(--sheet); border-radius: 20px; min-width: 21px; padding: 0 4px;
+  font: 700 11px/17px system-ui;
+}
+#workerBot.busy span { background: #08794f; color: white; }
+#workerPanel {
+  top: 72px; width: min(370px, calc(100vw - 28px)); max-height: calc(100dvh - 94px);
+  padding: 0 17px 6px; overflow: auto; border-radius: 18px; box-shadow: var(--shadow-pop);
+  font-size: 14px; line-height: 1.45;
+}
+.botHead, .botRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.botHead { padding: 12px 0; font-size: 16px; }
+.botHead button { padding: 0; width: 30px; height: 30px; background: var(--surface2); border: none; color: var(--ink); font-size: 20px; border-radius: 50%; }
+.botList { color: var(--muted); padding-bottom: 10px; }
+.botRow { border-top: 1px solid var(--line); padding: 12px 0; font-size: 13px; }
+.botRow div { min-width: 0; }
+.botRow strong { color: var(--ink); }
+.botRow small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; font-size: 12px; }
+.botRow span { flex: none; max-width: 45%; overflow-wrap: anywhere; background: var(--surface2); padding: 4px 9px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+.botRow [data-provider="Codex"] { background: var(--accent-soft); color: var(--accent-ink); }
+.botRow [data-provider="Claude"] { background: var(--warn-soft); color: var(--warn-ink); }
+@media (min-width: 861px) {
+  #main .pagehead { padding-right: max(84px, var(--gut)); }
+}
+@media (max-width: 860px) {
+  #mbar { padding-right: 66px; }
+  #workerBot { top: 8px; right: 14px; width: 40px; height: 40px; }
+  #workerPanel { top: 62px; right: 14px; }
+}
+
+.botNote { color: var(--warn-ink); background: var(--warn-soft); padding: 8px 10px; margin: 6px 0; border-radius: 9px; font-size: 13px; }
+
+.botIdentity { white-space: pre-line; overflow-wrap: anywhere; font-size: 13px; color: var(--accent-ink); margin-bottom: 10px; }

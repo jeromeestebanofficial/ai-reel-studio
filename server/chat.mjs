@@ -1,3 +1,4 @@
+import { generateText } from '../orchestrator/fallback.mjs';
 // Owner chat: answers questions about a job and turns feedback into a proposed action.
 // The model never executes anything; actions are shown as cards the owner must Confirm.
 import { spawn } from 'node:child_process';
@@ -98,9 +99,7 @@ export async function complete(cfg, prompt) {
     const r = await spawnText(cfg.opencodeBin || 'opencode', ['run', '-m', model, '--format', 'json', prompt], cwd, 90_000, opencodeText);
     if (r.code === 0 && r.text.includes('{')) return { text: r.text, engine: model };
   }
-  const r = await spawnText('claude', ['-p', prompt, '--model', cfg.freeFallback || 'haiku', '--output-format', 'json'], cwd, 120_000,
-    (o) => { try { return JSON.parse(o).result || ''; } catch { return o; } });
-  return { text: r.text, engine: `claude:${cfg.freeFallback || 'haiku'}` };
+  return generateText(cfg.freeFallback || 'haiku', prompt, cwd);
 }
 
 function parseReply(text) {

@@ -9,14 +9,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libxfixes3 libxcomposite1 libxdamage1 libpango-1.0-0 libcairo2 libcups2 libdrm2 libxshmfence1 \
     && rm -rf /var/lib/apt/lists/*
 
-# Agent CLIs: Claude Code (paid fallback / quality stages) and opencode (free models)
-RUN npm install -g @anthropic-ai/claude-code opencode-ai && npm cache clean --force
+# Agent CLIs: Claude Code (paid fallback / quality stages) with Codex fallback, plus opencode (free models)
+RUN npm install -g @anthropic-ai/claude-code @openai/codex opencode-ai && npm cache clean --force
 
 RUN useradd -m -s /bin/bash studio
 WORKDIR /app
 COPY --chown=studio:studio . /app
 RUN rm -rf /app/jobs /app/secrets /app/vendor /app/data && chmod +x /app/docker/entrypoint.sh \
-    && mkdir -p /data /vendor /home/studio/.claude && chown -R studio:studio /data /vendor /home/studio/.claude
+    && mkdir -p /data /vendor /home/studio/.claude /home/studio/.codex && chown -R studio:studio /data /vendor /home/studio/.claude /home/studio/.codex
 
 USER studio
 ENV HOST=0.0.0.0 PORT=7777 DATA_DIR=/data PROJECTS_ROOT=/vendor OPENMONTAGE_DIR=/vendor/OpenMontage \

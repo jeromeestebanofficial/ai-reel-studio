@@ -1,3 +1,4 @@
+import { generateText } from '../orchestrator/fallback.mjs';
 // Commentary clip: YOUR voice (tools/voice.mjs, ElevenLabs) tells the story, and short excerpts of a YouTube video
 // play with their original sound in between. Claude plans the script and the cuts; ffmpeg edits it into a 9:16 video.
 import fs from 'node:fs';
@@ -31,7 +32,7 @@ Reply with ONLY JSON:
 
 TRANSCRIPT:
 ${transcriptLines(words).slice(0, 110000)}`;
-  const out = await run('claude', ['-p', '--model', 'sonnet', '--output-format', 'text'], { input: prompt });
+  const out = (await generateText('sonnet', prompt)).text;
   const m = out.match(/\{[\s\S]*\}/);
   if (!m) throw new Error('AI returned no JSON');
   const j = JSON.parse(m[0]);

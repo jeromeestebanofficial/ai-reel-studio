@@ -11,6 +11,7 @@ services:
       DATA_DIR: /data
       SECRETS_FILE: /data/secrets/publish.env
     volumes:
+      - codex_home:/home/studio/.codex
       - ./data:/data
       - ./vendor/OpenMontage:/vendor/OpenMontage
       - ./vendor/skills:/home/studio/.claude/skills:ro
@@ -32,5 +33,6 @@ services:
     depends_on: [studio]
 
 volumes:
+  codex_home:
   caddy_data:
   caddy_config:

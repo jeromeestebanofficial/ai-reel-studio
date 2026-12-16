@@ -1,6 +1,9 @@
 // AI Reel Studio server: 3D office, live events, owner chat, approvals, daily scheduler.
 // Local: node server/server.mjs  ->  http://localhost:7777 (no login when bound to 127.0.0.1 without a password)
 // Online: HOST=0.0.0.0 OWNER_PASSWORD=... (behind HTTPS, see DEPLOY.md)
+import { readCodexAccount } from '../orchestrator/fallback.mjs';
+import { cooldownUntil } from '../orchestrator/cooldown.mjs';
+import { workerSnapshot } from './workers.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +21,8 @@ let sysCache = null;
 function systemStatus() {
   if (sysCache) return sysCache;
   const has = (cmd, args) => { try { return spawnSync(cmd, args, { timeout: 8000, shell: process.platform === 'win32', windowsHide: true }).status === 0; } catch { return false; } };
-  sysCache = { claude: has('claude', ['--version']), opencode: has(CFG.opencodeBin || 'opencode', ['--version']), ffmpeg: has('ffmpeg', ['-version']),
+  sysCache = { claude: has('claude', ['--version']),
+    opencode: has(CFG.opencodeBin || 'opencode', ['--version']), ffmpeg: has('ffmpeg', ['-version']),
     freeModels: CFG.freeModels?.length || 0, timezone: CFG.timezone, port: CFG.port };
   return sysCache;
 }
@@ -485,7 +489,10 @@ http.createServer(async (req, res) => {
     if (p === '/api/google/status') return json(res, 200, googleStatus());
     if (p === '/api/google/connect' && req.method === 'POST') { try { return json(res, 200, { url: googleAuthUrl(redirectUri(req)) }); } catch (e) { return json(res, 400, { error: e.message }); } }
     if (p === '/api/google/disconnect' && req.method === 'POST') { googleDisconnect(); return json(res, 200, { ok: true }); }
-    if (p === '/api/system') return json(res, 200, systemStatus());
+    if (p === '/api/workers') return json(res, 200, { claudeReset: cooldownUntil(),
+      workers: workerSnapshot(CFG.dataDir, listJobs(), office.listTasks(), office.statePeople(), AGENTS, pidAlive) });
+    if (p === '/api/codex-account') return json(res, 200, await readCodexAccount());
+    if (p === '/api/system') return json(res, 200, { ...systemStatus(), codex: !!(await readCodexAccount()).model });
     {
       const gm = /^\/api\/mail(?:\/([\w-]+)(?:\/(draft|ask))?)?$/.exec(p);
       const gerr = (e) => json(res, e.code === 'NOT_CONNECTED' ? 409 : 502, { error: e.message, code: e.code || 'GOOGLE' });

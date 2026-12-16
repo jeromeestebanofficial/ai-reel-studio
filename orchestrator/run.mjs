@@ -108,7 +108,7 @@ async function runStage(job, stage) {
     resumeNote = '';
     if (r.limited && ++limitWaits <= (CFG.maxLimitWaits || 30)) {   // Claude 5-hour limit / outage: wait, do not burn a retry
       const mins = CFG.limitWaitMinutes || 15;
-      log(job, `${stage.id}: Claude limit or network down, waiting ${mins} min (${limitWaits}/${CFG.maxLimitWaits || 30})`); save(job);
+      log(job, `${stage.id}: Claude and Codex unavailable, waiting ${mins} min (${limitWaits}/${CFG.maxLimitWaits || 30})`); save(job);
       emit({ type: 'agent', agent: stage.agent, state: 'idle' }); await sleep(mins * 60_000); attempt--; continue;
     }
     const miss = missing(job, stage);

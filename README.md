@@ -104,6 +104,14 @@ A standard dry run should reach owner approval. To smoke-test a fresh instance, 
 
 _Screenshot placeholder. Dashboard and review-screen captures will be added when available._
 
+## Automatic Codex fallback
+
+The studio keeps the configured free models and Claude tiers. If Claude Code is missing, signed out, offline, stalled or rate-limited, the same request goes to the local Codex CLI. After a usage limit, all new workers skip Claude until its reported reset time (15 minutes if unknown). Check `codex login status` as the studio user and run `codex login` if needed. Each fallback reads the current Codex ChatGPT sign-in and runs the account’s default model at standard speed. Open the floating worker panel to check the email and workspace. A rejected request only affects that job. Set `CODEX_BIN` to a native executable path if the server cannot find it on PATH. Restart the studio after changing the environment.
+
+Chat and clipping use read-only mode. Agents use workspace-write in the job or project folder with the job folder added for project work. Network access and external tools depend on the local sandbox. Codex uses its own plan and limits. The studio dollar counter and per-stage Claude budget exclude Codex usage.
+
+On Windows x64, install a standalone CLI with `npm install --prefix node_modules/studio-cli @openai/codex --ignore-scripts` to use it ahead of the desktop CLI. An explicit `CODEX_BIN` takes precedence.
+
 ## Deployment and operations
 
 The included Docker Compose stack runs the studio on an internal network and serves it through Caddy. Configure `DOMAIN` and a strong `OWNER_PASSWORD` in `.env`, provision writable `./data` for the container’s studio user, and mount the optional OpenMontage installation and runner assets as needed. Start with `docker compose up -d --build`. Caddy handles TLS for a reachable hostname.

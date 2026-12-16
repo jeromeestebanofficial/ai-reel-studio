@@ -1,3 +1,4 @@
+import { generateText } from '../orchestrator/fallback.mjs';
 // Clipping pipeline: topic -> search YouTube -> pick best 60-120s moment with Claude -> cut -> 9:16 + captions
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -10,7 +11,7 @@ const PY = process.env.PYTHON || 'python';
 
 function run(cmd, args, { cwd, input } = {}) {
   return new Promise((resolve, reject) => {
-    const c = spawn(cmd, args, { cwd, windowsHide: true, shell: cmd === 'claude' });
+    const c = spawn(cmd, args, { cwd, windowsHide: true });
     let out = '', err = '';
     c.stdout.on('data', d => out += d);
     c.stderr.on('data', d => err += d);
@@ -91,7 +92,7 @@ All text in English.
 
 TRANSCRIPT:
 ${tr.slice(0, 120000)}`;
-  const out = await run('claude', ['-p', '--model', 'sonnet', '--output-format', 'text'], { input: prompt });
+  const out = (await generateText('sonnet', prompt)).text;
   const m = out.match(/\{[\s\S]*\}/);
   if (!m) throw new Error('AI returned no JSON');
   const j = JSON.parse(m[0]);
@@ -166,9 +167,9 @@ export async function makeClip({ query, minSec = 60, maxSec = 120, log = () => {
   log('Writing the post caption and hashtags...');
   let post = null;
   try {
-    const out = await run('claude', ['-p', '--model', 'haiku', '--output-format', 'text'], { input:
+    const { text: out } = await generateText('haiku',
       `Write social post copy, in English only, for a ${end - start}s vertical clip titled "${m.title}" about "${query}". Why it works: ${m.hook}\n` +
-      `Reply with ONLY JSON: {"ytTitle":"<max 80 chars, no hashtags>","ytDescription":"<2-3 sentences>","tags":["<8 keywords, no #>"],"caption":"<Facebook/Instagram caption, 1-2 short lines with a hook and a question>","hashtags":["<5 hashtags starting with #>"]}` });
+      `Reply with ONLY JSON: {"ytTitle":"<max 80 chars, no hashtags>","ytDescription":"<2-3 sentences>","tags":["<8 keywords, no #>"],"caption":"<Facebook/Instagram caption, 1-2 short lines with a hook and a question>","hashtags":["<5 hashtags starting with #>"]}`);
     post = JSON.parse(out.match(/\{[\s\S]*\}/)[0]);
   } catch (e) { log('  post copy failed, using the title only: ' + e.message.slice(0, 120)); }
   post = {

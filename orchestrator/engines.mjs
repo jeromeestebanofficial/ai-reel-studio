@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const CLAUDE_LIMIT_RE = /hit your .{0,20}limit|usage limit|rate.?limit|ENOTFOUND|Can't reach the API|overloaded/i;
+import { withFallback } from './fallback.mjs';
 const LIMIT_RE = /rate.?limit|quota|insufficient|exceeded|429|too many requests|free (tier|usage)|billing|credit/i;
 
 function exhaustedFile(root) { return path.join(root, 'jobs', '.free-exhausted.json'); }
@@ -35,17 +35,22 @@ export async function runAgent({ cfg, root, jobDir, agentId, rules, role, task, 
   const eng = pickEngine(cfg, root, agentId, attempt, tierOverride);
   if (eng.kind === 'opencode') {
     for (const model of eng.models) {
-      emit({ type: 'activity', agent: agentId, text: `engine: ${model} (free)` });
+      emit({ type: 'activity', agent: agentId, engine: model + ' (free)', text: `engine: ${model} (free)` });
       const r = await runOpencode({ cfg, jobDir, agentId, model, prompt: `${rules}\n\n${role}\n\n---\nJob folder: ${jobDir}\nTASK: ${task}`, emit });
       if (r.limited) { markExhausted(root, model); emit({ type: 'activity', agent: agentId, text: `${model} free limit reached, switching` }); continue; }
       return { ...r, engine: model };
     }
-    const fb = { kind: 'claude', model: cfg.freeFallback };
-    emit({ type: 'activity', agent: agentId, text: `free models used up, using Claude ${fb.model}` });
-    return { ...(await runClaude({ cfg, jobDir, agentId, model: fb.model, rules, role, task, emit, extraTools, cwd })), engine: `claude:${fb.model}` };
   }
-  emit({ type: 'activity', agent: agentId, text: `engine: Claude ${eng.model}` });
-  return { ...(await runClaude({ cfg, jobDir, agentId, model: eng.model, rules, role, task, emit, extraTools, cwd })), engine: `claude:${eng.model}` };
+  const model = eng.model || cfg.freeFallback;
+  const activity = (text, engine) => emit({ type: 'activity', agent: agentId, text, engine });
+  return withFallback({
+    model, cwd: cwd || jobDir, jobDir, activity,
+    system: rules + '\n\n' + role,
+    prompt: 'Job folder: ' + jobDir + ' (read job.json first).\n\nTASK: ' + task,
+    timeoutMs: cfg.stageTimeoutMinutes * 60000, idleMs: (cfg.claudeIdleMinutes || 15) * 60000,
+    claudeArgs: ['--add-dir', cfg.projectsRoot, '--max-budget-usd', String(cfg.maxBudgetUsdPerStage),
+      '--add-dir', jobDir, '--allowedTools', ...cfg.allowedTools, ...extraTools],
+  });
 }
 
 function lines(child, onJson) {
@@ -93,39 +98,6 @@ function runOpencode({ cfg, jobDir, agentId, model, prompt, emit }) {
       const failed = /STATUS:\s*FAILED(.*)$/m.exec(text);
       resolve({ ok: code === 0 && !failed && /STATUS:\s*DONE/.test(text), limited, cost: 0,
         reason: failed ? failed[1].trim() : (code || err.trim() ? short(err) || `exit ${code}` : ''), result: text });
-    });
-  });
-}
-
-function runClaude({ cfg, jobDir, agentId, model, rules, role, task, emit, extraTools = [], cwd }) {
-  const args = [
-    '-p', `Job folder: ${jobDir} (your working directory; read job.json first).\n\nTASK: ${task}`,
-    '--append-system-prompt', `${rules}\n\n${role}`,
-    '--model', model, '--output-format', 'stream-json', '--verbose',
-    '--add-dir', cfg.projectsRoot, '--max-budget-usd', String(cfg.maxBudgetUsdPerStage),
-    '--add-dir', jobDir, '--allowedTools', ...cfg.allowedTools, ...extraTools,
-  ];
-  return new Promise((resolve) => {
-    const child = spawn('claude', args, { cwd: cwd || jobDir, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
-    const timer = setTimeout(() => child.kill(), cfg.stageTimeoutMinutes * 60_000);
-    // no stream output for this long = hung (tool calls and progress keep bumping it during real work)
-    const idleMs = (cfg.claudeIdleMinutes || 15) * 60_000;
-    let stalled = false, idle = setTimeout(() => { stalled = true; child.kill(); }, idleMs);
-    child.stdout.on('data', () => { clearTimeout(idle); idle = setTimeout(() => { stalled = true; child.kill(); }, idleMs); });
-    let result = '', cost = 0, limited = false;
-    lines(child, (m) => {
-      if (m.type === 'assistant') for (const c of m.message?.content || []) {
-        if (c.type === 'tool_use') { const i = c.input || {}; emit({ type: 'activity', agent: agentId, text: `${c.name}: ${short(i.command || i.file_path || i.query || i.url || i.skill || i.pattern || '')}` }); }
-        if (c.type === 'text' && CLAUDE_LIMIT_RE.test(c.text) && c.text.length < 300) limited = true;
-        if (c.type === 'text' && c.text.trim()) emit({ type: 'activity', agent: agentId, text: short(c.text) });
-      }
-      if (m.type === 'result') { result = m.result || ''; cost = m.total_cost_usd || 0; }
-    });
-    child.stderr.on('data', d => console.error(String(d)));
-    child.on('close', (code) => {
-      clearTimeout(timer); clearTimeout(idle);
-      const failed = /STATUS:\s*FAILED(.*)$/m.exec(result);
-      resolve({ ok: code === 0 && !failed && !stalled && !limited, limited, cost, reason: stalled ? `no output for ${idleMs / 60_000} min (hung)` : failed ? failed[1].trim() : (code ? `exit ${code}` : ''), result });
     });
   });
 }
